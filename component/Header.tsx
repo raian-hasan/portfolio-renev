@@ -1,10 +1,11 @@
+
 /* eslint-disable react/no-unescaped-entities */
 
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     FaMagnifyingGlass,
     FaBarsStaggered,
@@ -13,6 +14,7 @@ import {
 
 const Header = () => {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
 
     const navLinks = [
         { name: "Home", href: "#home" },
@@ -22,35 +24,68 @@ const Header = () => {
         { name: "Contact", href: "#contact" },
     ];
 
+    // Detect page scroll
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 50);
+        };
+
+        window.addEventListener("scroll", handleScroll, {
+            passive: true,
+        });
+
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+        };
+    }, []);
+
     const closeMenu = () => {
         setMenuOpen(false);
     };
 
     return (
         <>
-            <header className="z-50 fixed top-0 left-0 w-full px-[10px] pt-[20px]">
-                <div className="container-main flex justify-between items-center font-space text-white bg-white/10 backdrop-blur-2xl rounded-[15px] py-[15px] lg:py-[20px]">
-
+            <header
+                className={`fixed top-0 left-0 z-50 w-full transition-all duration-500 ease-in-out ${isScrolled
+                        ? "px-0 pt-0"
+                        : "px-[10px] pt-[20px]"
+                    }`}
+            >
+                <div
+                    className={`container-main mx-auto flex justify-between items-center font-space text-white bg-white/10 backdrop-blur-2xl transition-all duration-500 ease-in-out ${isScrolled
+                            ? "w-full max-w-none rounded-none px-5 sm:px-8 lg:px-12 py-[10px]"
+                            : "rounded-[15px] py-[15px] lg:py-[20px]"
+                        }`}
+                >
                     {/* Logo */}
-                    <div>
+                    <div className="shrink-0">
                         <Link href="#home">
                             <Image
-                                className="w-[122px] h-auto"
+                                className={`h-auto transition-all duration-500 ${isScrolled
+                                        ? "w-[100px] sm:w-[110px]"
+                                        : "w-[122px]"
+                                    }`}
                                 src="/logo-one.png"
                                 alt="logo"
                                 width={122}
                                 height={50}
+                                priority
                             />
                         </Link>
                     </div>
 
                     {/* Desktop Navigation */}
                     <nav className="hidden lg:block">
-                        <ul className="flex gap-[35px] xl:gap-[50px] text-[18px]">
+                        <ul
+                            className={`flex items-center text-[18px] transition-all duration-500 ${isScrolled
+                                    ? "gap-[20px] xl:gap-[35px]"
+                                    : "gap-[35px] xl:gap-[50px]"
+                                }`}
+                        >
                             {navLinks.map((link) => (
                                 <li
                                     key={link.name}
-                                    className="hover:text-primary duration-300"
+                                    className="hover:text-primary duration-300 whitespace-nowrap"
                                 >
                                     <Link href={link.href}>
                                         {link.name}
@@ -61,23 +96,38 @@ const Header = () => {
                     </nav>
 
                     {/* Header Actions */}
-                    <div className="flex gap-5 items-center">
-
+                    <div
+                        className={`flex shrink-0 items-center transition-all duration-500 ${isScrolled ? "gap-2 sm:gap-3" : "gap-5"
+                            }`}
+                    >
                         {/* Search */}
-                        <div className="border-r border-[#3E423B] px-[15px]">
+                        <div
+                            className={`border-r border-[#3E423B] transition-all duration-500 ${isScrolled
+                                    ? "px-[10px]"
+                                    : "px-[15px]"
+                                }`}
+                        >
                             <Link
                                 className="hover:text-primary duration-300"
                                 href="#projects"
                                 aria-label="Explore projects"
                             >
-                                <FaMagnifyingGlass className="text-[20px]" />
+                                <FaMagnifyingGlass
+                                    className={`transition-all duration-500 ${isScrolled
+                                            ? "text-[17px]"
+                                            : "text-[20px]"
+                                        }`}
+                                />
                             </Link>
                         </div>
 
                         {/* Let's Talk */}
-                        <div className="transition-transform hover:-translate-y-[5px] duration-300 group hidden sm:block">
+                        <div className="transition-transform hover:-translate-y-[3px] duration-300 group hidden sm:block">
                             <Link
-                                className="inline-block px-[20px] py-[15px] bg-primary text-black rounded-[10px] border-b-[4px] border-[#9FBD17] text-[18px] font-[700] uppercase group-hover:bg-white group-hover:text-black group-hover:border-white duration-300"
+                                className={`inline-block bg-primary text-black rounded-[10px] border-b-[4px] border-[#9FBD17] font-[700] uppercase group-hover:bg-white group-hover:text-black group-hover:border-white duration-300 whitespace-nowrap ${isScrolled
+                                        ? "px-[14px] py-[9px] text-[14px]"
+                                        : "px-[20px] py-[15px] text-[18px]"
+                                    }`}
                                 href="#contact"
                             >
                                 <span>Let's Build Together</span>
@@ -94,7 +144,6 @@ const Header = () => {
                         >
                             <FaBarsStaggered />
                         </button>
-
                     </div>
                 </div>
             </header>
@@ -103,8 +152,8 @@ const Header = () => {
             <div
                 onClick={closeMenu}
                 className={`fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${menuOpen
-                    ? "opacity-100 visible"
-                    : "opacity-0 invisible pointer-events-none"
+                        ? "opacity-100 visible"
+                        : "opacity-0 invisible pointer-events-none"
                     }`}
             />
 
@@ -112,13 +161,13 @@ const Header = () => {
             <aside
                 inert={!menuOpen}
                 aria-hidden={!menuOpen}
-                className={`fixed top-0 right-0 z-[70] h-screen w-[85%] max-w-[380px] bg-[#111111] border-l border-white/10 transition-transform duration-500 ease-in-out lg:hidden ${menuOpen ? "translate-x-0" : "translate-x-full"
+                className={`fixed top-0 right-0 z-[70] h-screen w-[85%] max-w-[380px] bg-[#111111] border-l border-white/10 transition-transform duration-500 ease-in-out lg:hidden ${menuOpen
+                        ? "translate-x-0"
+                        : "translate-x-full"
                     }`}
             >
-
                 {/* Drawer Header */}
                 <div className="flex justify-between items-center px-[25px] py-[25px] border-b border-white/10">
-
                     <Link href="#home" onClick={closeMenu}>
                         <Image
                             src="/logo-one.png"
@@ -137,7 +186,6 @@ const Header = () => {
                     >
                         <FaXmark />
                     </button>
-
                 </div>
 
                 {/* Mobile Links */}
@@ -178,7 +226,6 @@ const Header = () => {
                         Let's Build Together
                     </Link>
                 </div>
-
             </aside>
         </>
     );
